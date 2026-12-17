@@ -1,0 +1,24 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * @var \Mage2Expert\RewardPoints\Block\Checkout\Cart\Banner $block
+ * @var \Magento\Framework\Escaper $escaper
+ * @var \Hyva\Theme\Model\ViewModelRegistry $viewModels
+ */
+
+use Hyva\Theme\ViewModel\LucideIcons;
+
+if (!$block->canShow()) {
+    return;
+}
+
+/** @var LucideIcons $icons */
+$icons = $viewModels->require(LucideIcons::class);
+?>
+<div class="reward-points-banner container my-4">
+    <p class="flex items-center gap-2 p-3 rounded-md bg-primary/10 text-primary font-medium" role="status">
+        <?= $icons->starHtml('shrink-0', 20, 20, ['aria-hidden' => 'true']) ?>
+        <span><?= $escaper->escapeHtml($block->getMessage()) ?></span>
+    </p>
+</div>

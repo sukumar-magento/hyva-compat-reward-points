@@ -1,0 +1,23 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * @var \Mage2Expert\RewardPoints\Block\Catalog\Product\ListPoints $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+if (!$block->canShow()) {
+    return;
+}
+?>
+<span class="reward-points-list-badge inline-flex items-center gap-1 mt-1 px-2 py-0.5 text-xs font-medium
+             rounded-full bg-primary/10 text-primary">
+    <span aria-hidden="true">&#9733;</span>
+    <span>
+        <?= $escaper->escapeHtml(__(
+            'Earn %1 %2',
+            $block->getEarnablePoints(),
+            $block->getPointsLabel()
+        )) ?>
+    </span>
+</span>

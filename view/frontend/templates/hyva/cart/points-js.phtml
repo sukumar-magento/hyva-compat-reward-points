@@ -1,0 +1,39 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * Alpine component for the cart "Use Reward Points" forms. Forms are posted with fetch
+ * to the base module's JSON controllers; the page then reloads to show the updated
+ * totals and the session message, like the base module does on Luma.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Hyva\Theme\ViewModel\HyvaCsp $hyvaCsp
+ */
+?>
+<script>
+    function mage2expertRewardPointsCartInit() {
+        Alpine.data('mage2expertRewardPointsCart', () => ({
+            busy: false,
+            submit() {
+                const form = this.$event.target;
+                if (this.busy) {
+                    return;
+                }
+                this.busy = true;
+                this.$root.setAttribute('aria-busy', 'true');
+                const body = new URLSearchParams(new FormData(form));
+                body.set('form_key', hyva.getFormKey());
+                fetch(form.action, {
+                    method: 'POST',
+                    body,
+                    headers: {'X-Requested-With': 'XMLHttpRequest'}
+                }).finally(() => {
+                    <?php /* The controllers add a session message; reload to show it with fresh totals */ ?>
+                    window.location.reload();
+                });
+            }
+        }));
+    }
+    window.addEventListener('alpine:init', mage2expertRewardPointsCartInit, {once: true});
+</script>
+<?php $hyvaCsp->registerInlineScript() ?>

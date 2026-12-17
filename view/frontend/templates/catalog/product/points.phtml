@@ -1,0 +1,33 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * @var \Mage2Expert\RewardPoints\Block\Catalog\Product\Points $block
+ * @var \Magento\Framework\Escaper $escaper
+ * @var \Hyva\Theme\Model\ViewModelRegistry $viewModels
+ */
+
+use Hyva\Theme\ViewModel\LucideIcons;
+
+if (!$block->canShow()) {
+    return;
+}
+
+$earnablePoints = $block->getEarnablePoints();
+if ($earnablePoints <= 0) {
+    return;
+}
+
+/** @var LucideIcons $icons */
+$icons = $viewModels->require(LucideIcons::class);
+?>
+<p class="reward-points-earn-notice flex items-center gap-2 my-4 p-3 text-sm rounded-md bg-primary/10 text-primary">
+    <?= $icons->starHtml('shrink-0', 18, 18, ['aria-hidden' => 'true']) ?>
+    <span>
+        <?= $escaper->escapeHtml(__(
+            'Earn %1 %2 by purchasing this product.',
+            $earnablePoints,
+            $block->getPointsLabel()
+        )) ?>
+    </span>
+</p>

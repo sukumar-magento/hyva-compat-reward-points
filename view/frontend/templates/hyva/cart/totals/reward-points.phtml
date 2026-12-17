@@ -1,0 +1,15 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * Rendered inside Hyvä's initCartTotals x-for loop (one copy per total segment).
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ */
+?>
+<template x-if="segment.code === 'mage2expert_reward_discount'">
+    <div :class="wrapperClass">
+        <div x-text="segment.title"></div>
+        <div x-text="hyva.formatPrice(segment.value)" class="justify-self-end"></div>
+    </div>
+</template>

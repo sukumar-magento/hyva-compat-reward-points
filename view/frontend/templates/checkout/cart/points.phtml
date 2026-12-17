@@ -1,0 +1,105 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * Hyvä "Use Reward Points" block for the cart summary. The Alpine component
+ * (hyva/cart/points-js.phtml) is registered outside #maincontent, because Hyvä
+ * replaces the cart content via AJAX after cart updates.
+ *
+ * @var \Mage2Expert\RewardPoints\Block\Checkout\Cart\Points $block
+ * @var \Magento\Framework\Escaper $escaper
+ * @var \Hyva\Theme\Model\ViewModelRegistry $viewModels
+ */
+
+use Hyva\Theme\ViewModel\LucideIcons;
+
+if (!$block->canShow()) {
+    return;
+}
+
+/** @var LucideIcons $icons */
+$icons = $viewModels->require(LucideIcons::class);
+
+$balance         = $block->getCustomerBalance();
+$appliedPoints   = $block->getAppliedPoints();
+$appliedDiscount = $block->getAppliedDiscount();
+$maxRedeemable   = $block->getMaxRedeemablePoints();
+$label           = $block->getPointsLabel();
+$minPoints       = $block->getMinPoints();
+?>
+<details class="reward-points-block group"
+         id="block-reward-points"
+         x-data="mage2expertRewardPointsCart"
+         <?= $appliedPoints > 0 ? 'open' : '' ?>>
+    <summary class="list-none flex justify-between items-center gap-2 py-2 font-semibold cursor-pointer">
+        <span class="inline-flex items-center gap-2">
+            <?= $icons->starHtml('text-primary', 20, 20, ['aria-hidden' => 'true']) ?>
+            <span id="block-reward-points-heading"><?= $escaper->escapeHtml(__('Use Reward Points')) ?></span>
+        </span>
+        <?= $icons->chevronDownHtml('transform group-open:rotate-180', 20, 20, ['aria-hidden' => 'true']) ?>
+    </summary>
+
+    <div class="mt-2 mb-4 space-y-3 text-sm" aria-labelledby="block-reward-points-heading">
+        <p class="reward-balance">
+            <?= $escaper->escapeHtml(__('Available Balance: %1 %2', $balance, $label)) ?>
+        </p>
+
+        <?php if ($appliedPoints > 0): ?>
+            <p class="reward-applied font-medium">
+                <?= $escaper->escapeHtml(__(
+                    '%1 %2 applied (discount: -%3)',
+                    $appliedPoints,
+                    $label,
+                    number_format($appliedDiscount, 2)
+                )) ?>
+            </p>
+            <form action="<?= $escaper->escapeUrl($block->getRemoveUrl()) ?>"
+                  method="post"
+                  id="reward-remove-form"
+                  x-on:submit.prevent="submit">
+                <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+                <button type="submit" class="btn btn-secondary w-full" x-bind:disabled="busy">
+                    <?= $escaper->escapeHtml(__('Remove Reward Points')) ?>
+                </button>
+            </form>
+        <?php elseif ($balance > 0): ?>
+            <form action="<?= $escaper->escapeUrl($block->getApplyUrl()) ?>"
+                  method="post"
+                  id="reward-apply-form"
+                  class="space-y-2"
+                  x-on:submit.prevent="submit">
+                <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+                <label class="block font-medium" for="reward-points-input">
+                    <?= $escaper->escapeHtml(__('%1 to Use', $label)) ?>
+                </label>
+                <input type="number"
+                       id="reward-points-input"
+                       name="points"
+                       class="form-input w-full"
+                       required
+                       min="<?= (int) ($minPoints ?: 1) ?>"
+                       max="<?= (int) $maxRedeemable ?>"
+                       value="<?= (int) $maxRedeemable ?>"
+                       placeholder="<?= $escaper->escapeHtmlAttr(__('Enter points')) ?>"
+                       <?php if ($maxRedeemable > 0): ?>aria-describedby="reward-points-note"<?php endif; ?>>
+                <?php if ($maxRedeemable > 0): ?>
+                    <p class="text-fg-secondary" id="reward-points-note">
+                        <?= $escaper->escapeHtml(__(
+                            'You can use up to %1 %2 (worth %3) on this order.',
+                            $maxRedeemable,
+                            $label,
+                            $block->getFormattedPointsValue($maxRedeemable)
+                        )) ?>
+                    </p>
+                <?php endif; ?>
+                <button type="submit" class="btn btn-secondary w-full" x-bind:disabled="busy">
+                    <?= $escaper->escapeHtml(__('Apply')) ?>
+                </button>
+            </form>
+        <?php else: ?>
+            <p class="text-fg-secondary">
+                <?= $escaper->escapeHtml(__('You do not have enough reward points to redeem.')) ?>
+            </p>
+        <?php endif; ?>
+    </div>
+</details>

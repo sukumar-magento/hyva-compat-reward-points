@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- On Hyvä store views, templates in this module replace Mage2Expert_RewardPoints's templates -->
+    <type name="Hyva\CompatModuleFallback\Model\CompatModuleRegistry">
+        <arguments>
+            <argument name="compatModules" xsi:type="array">
+                <item name="mage2expert-reward-points" xsi:type="array">
+                    <item name="original_module" xsi:type="string">Mage2Expert_RewardPoints</item>
+                    <item name="compat_module" xsi:type="string">Mage2Expert_HyvaCompatRewardPoints</item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+    <!-- Hyvä product lists render prices through its own view model, not ListProduct::getProductPrice() -->
+    <type name="Hyva\Theme\ViewModel\ProductListItem">
+        <plugin name="mage2expert_hyva_rewardpoints_list_points"
+                type="Mage2Expert\HyvaCompatRewardPoints\Plugin\AddListPointsBadge"/>
+    </type>
+    <type name="Hyva\Theme\ViewModel\StoreConfig">
+        <plugin name="mage2expert_hyva_rewardpoints_total_sort"
+                type="Mage2Expert\HyvaCompatRewardPoints\Plugin\RewardTotalSortOrder"/>
+    </type>
+</config>

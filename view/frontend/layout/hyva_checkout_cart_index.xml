@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <!-- Place "Use Reward Points" with Hyvä's other cart summary actions -->
+        <move element="mage2expert_rewardpoints_cart_points" destination="cart.discount" after="checkout.cart.coupon"/>
+
+        <referenceContainer name="before.body.end">
+            <block class="Magento\Framework\View\Element\Template"
+                   name="mage2expert.rewardpoints.cart.points.js"
+                   template="Mage2Expert_HyvaCompatRewardPoints::hyva/cart/points-js.phtml"/>
+        </referenceContainer>
+
+        <!-- Reward points row in Hyvä's Alpine cart totals -->
+        <referenceBlock name="checkout.cart.totals">
+            <block class="Magento\Framework\View\Element\Template"
+                   name="mage2expert.rewardpoints.cart.totals"
+                   template="Mage2Expert_HyvaCompatRewardPoints::hyva/cart/totals/reward-points.phtml"/>
+        </referenceBlock>
+    </body>
+</page>

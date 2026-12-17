@@ -1,0 +1,95 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * @var \Mage2Expert\RewardPoints\Block\Customer\Account\Points $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$balance     = $block->getPointsBalance();
+$label       = $block->getPointsLabel();
+$description = $block->getCustomDescription();
+$history     = $block->getTransactionHistory();
+?>
+<section class="block-dashboard-reward-points mb-8" aria-labelledby="reward-points-title">
+    <h2 id="reward-points-title" class="text-2xl mb-6"><?= $escaper->escapeHtml(__('My Reward Points')) ?></h2>
+    <div class="card space-y-2">
+        <?php if ($description): ?>
+            <p><?= $escaper->escapeHtml($description) ?></p>
+        <?php endif; ?>
+        <p class="text-lg">
+            <?= $escaper->escapeHtml(__('Current Balance:')) ?>
+            <strong class="text-primary"><?= (int) $balance ?> <?= $escaper->escapeHtml($label) ?></strong>
+        </p>
+        <?php if ($block->isSpendingEnabled() && $balance > 0): ?>
+            <p class="text-fg-secondary">
+                <?= $escaper->escapeHtml(__(
+                    'Your %1 %2 are worth %3.',
+                    $balance,
+                    $label,
+                    $block->getFormattedPointsValue($balance)
+                )) ?>
+            </p>
+        <?php endif; ?>
+    </div>
+</section>
+
+<section class="block-dashboard-reward-points-history" aria-labelledby="reward-points-history-title">
+    <h2 id="reward-points-history-title" class="text-2xl mb-6">
+        <?= $escaper->escapeHtml(__('Transaction History')) ?>
+    </h2>
+    <?php if ($history->getSize()): ?>
+        <div class="overflow-x-auto card mb-4">
+            <table class="w-full lg:table-auto reward-points" id="reward-points-history-table">
+                <caption class="sr-only"><?= $escaper->escapeHtml(__('Transactions')) ?></caption>
+                <thead class="text-sm">
+                    <tr>
+                        <th scope="col" class="p-2 text-start"><?= $escaper->escapeHtml(__('Date')) ?></th>
+                        <th scope="col" class="p-2 text-start"><?= $escaper->escapeHtml(__('Description')) ?></th>
+                        <th scope="col" class="p-2 text-end"><?= $escaper->escapeHtml(__('Points')) ?></th>
+                        <th scope="col" class="p-2 text-end hidden sm:table-cell">
+                            <?= $escaper->escapeHtml(__('Balance')) ?>
+                        </th>
+                        <th scope="col" class="p-2 text-start hidden md:table-cell">
+                            <?= $escaper->escapeHtml(__('Expires')) ?>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($history as $transaction): ?>
+                        <?php
+                        $points = (int) $transaction->getPoints();
+                        $expiresAt = $transaction->getExpiresAt();
+                        $pointsClass = $points >= 0 ? 'text-green-700' : 'text-red-700';
+                        ?>
+                        <tr class="align-top even:bg-gray-100">
+                            <td class="p-2 whitespace-nowrap">
+                                <?= $escaper->escapeHtml(
+                                    $block->formatDate($transaction->getCreatedAt(), \IntlDateFormatter::MEDIUM)
+                                ) ?>
+                            </td>
+                            <td class="p-2"><?= $escaper->escapeHtml((string) $transaction->getComment()) ?></td>
+                            <td class="p-2 text-end font-semibold <?= /* @noEscape */ $pointsClass ?>">
+                                <?= $points >= 0 ? '+' : '' ?><?= $escaper->escapeHtml((string) $points) ?>
+                            </td>
+                            <td class="p-2 text-end hidden sm:table-cell">
+                                <?= $escaper->escapeHtml((string) $transaction->getBalance()) ?>
+                            </td>
+                            <td class="p-2 hidden md:table-cell">
+                                <?= $expiresAt
+                                    ? $escaper->escapeHtml($block->formatDate($expiresAt, \IntlDateFormatter::MEDIUM))
+                                    : $escaper->escapeHtml(__('Never')) ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <?php if ($block->getPagerHtml()): ?>
+            <div class="toolbar rewardpoints-toolbar bottom"><?= $block->getPagerHtml() ?></div>
+        <?php endif; ?>
+    <?php else: ?>
+        <div class="message info empty">
+            <span><?= $escaper->escapeHtml(__('You have no reward points transactions yet.')) ?></span>
+        </div>
+    <?php endif; ?>
+</section>
